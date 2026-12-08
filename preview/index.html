@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06101f">
+<meta name="description" content="一颗星沿着极光下的雪夜盘旋，点亮一棵圣诞树。">
+<title>极光圣诞树 · 改版预览</title>
+<style>
+:root{color-scheme:dark;background:#040a17;font-family:system-ui,sans-serif;color:#e5f6ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:#040a17}
+main{position:fixed;inset:0;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 62%,#10131d 0%,#06070d 40%,#010204 78%)}
+#sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity 1.2s ease}main.entered #sky{opacity:.19}main.guiding #sky{opacity:.47}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.merry{position:absolute;left:50%;top:89%;translate:-50% -50%;width:max-content;margin:0;text-align:center;color:#f3f8ff;font:400 clamp(38px,6.3vmin,88px)/1.05 'Christmas Script','Snell Roundhand','Segoe Script',cursive;text-shadow:0 0 23px #70c6ff64;opacity:0;transition:opacity 1.3s,translate 1.3s;translate:-50% -40%}
+main.ready .merry{opacity:.94;translate:-50% -50%}
+@font-face{font-family:'Christmas Script';src:url('script.woff2') format('woff2');font-display:swap}
+.controls{position:absolute;z-index:2;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px}
+button{font:500 14px/1.15 system-ui,sans-serif;color:#d8f2ff;background:#0a1831bc;border:1px solid #90beee48;border-radius:22px;padding:9px 13px;cursor:pointer;min-height:36px}
+button:hover,button:focus-visible{background:#243c5f;outline:1px solid #d8f2ff}
+#star{position:absolute;z-index:2;min-height:44px;width:53px;height:53px;padding:0;border:0;border-radius:50%;background:transparent;transform:translate(-50%,-50%);visibility:hidden}
+main.ready #star{visibility:visible}
+#flare{visibility:hidden}.ready #flare{visibility:visible}
+@media(prefers-reduced-motion:reduce){#flare{display:none}}
+#star:hover,#star:focus-visible{background:#a3c4ff14}
+#code{position:absolute;left:3.7%;top:18%;width:min(29vw,425px);height:min(58vh,485px);overflow:hidden;pointer-events:none;color:#d2effb;font-family:ui-monospace,Cascadia Code,monospace;isolation:isolate;visibility:hidden;opacity:0;transition:opacity .68s}
+main.entered #code{visibility:visible;opacity:.9}
+#code-lines{display:flex;flex-direction:column;justify-content:flex-end;height:100%;overflow:hidden;white-space:pre;mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 100%)}
+.code-row{display:flex;gap:.62em;line-height:1.57;font-size:clamp(13px,1.2vw,19px);flex:none;opacity:.51;color:#c3dfed;min-width:0;text-shadow:0 0 11px #5f9acc6b}
+.code-row:last-child{opacity:1;animation:row-arrive .40s ease-out both;min-height:1.57em;text-shadow:0 0 11px #a0daebba}
+.code-no{color:#7bb4cf;width:2ch;text-align:right;flex:none;font-size:.72em;line-height:2.18;opacity:.72}
+.code-text{white-space:pre;overflow:hidden;flex:1;min-width:0}.code-text .keyword{color:#d9b8fe}.code-text .call{color:#a9fff0}.code-text .literal{color:#b0c9ff}.code-text .comment{color:#a8b7cd}
+.code-row:last-child .code-text::after{content:"";display:inline-block;background:#d0fff4;box-shadow:0 0 10px #67ffd7;height:.86em;width:.38em;vertical-align:-.11em;margin-left:.21em;animation:cursor 1.22s steps(1,end) infinite}
+@keyframes cursor{0%,45%{opacity:.93}46%,100%{opacity:.26}}
+@keyframes row-arrive{from{transform:translate(7px,7px);filter:brightness(1.85);opacity:.14}to{transform:none;filter:brightness(1);opacity:1}}
+#entry{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;background:radial-gradient(ellipse at 50% 49%,#0310202e,transparent 48%),linear-gradient(0deg,#02091b34,transparent 65%);text-align:center}
+main.entered #entry{display:none}
+main:not(.entered) .controls{visibility:hidden}
+#entry .entry-star{font:400 45px/1 system-ui,sans-serif;color:#ffe3a3;filter:drop-shadow(0 0 21px #dfa44d);animation:entry-shimmer 3.2s ease-in-out infinite}
+#entry .entry-title{margin:0;font:400 clamp(40px,9vmin,82px)/1.02 'Christmas Script', 'Snell Roundhand', cursive;color:#ecf9ff;text-shadow:0 0 29px #6dbdec91}
+#enter-show{font-size:16px;padding:11px 27px;border-color:#a4e3fa8d;background:#142a49be;min-height:44px;box-shadow:0 0 28px #3b8bb649}
+#entry .entry-hint{font-size:13px;color:#acc8de;margin:0}
+@keyframes entry-shimmer{0%,100%{opacity:.65;transform:scale(.93)}50%{opacity:1;transform:scale(1.045)}}
+#signatures{position:absolute;z-index:2;top:92.5%;left:50%;translate:-50% 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;width:min(40vw,460px);visibility:hidden;opacity:0;transition:opacity 1s;overflow:visible}
+main.ready #signatures{visibility:visible;opacity:1}
+#signatures button{background:transparent;border:0;border-radius:0;border-bottom:1px solid #b8dcf67f;padding:3px 4px 4px;display:flex;align-items:baseline;justify-content:center;gap:7px;min-height:30px;min-width:0}
+#signatures button:hover,#signatures button:focus-visible{background:#243c5f88;border-radius:4px;outline:1px solid #a1c5eacc}
+#signatures small{font:500 10px/1.3 ui-monospace,monospace;letter-spacing:.08em;color:#bce8fb;flex:none}
+#signatures span{overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap;color:#e1f3ff;font:500 14px/1.3 system-ui,sans-serif}
+#signatures span.placeholder{color:#a7becf}
+#audio-note{position:absolute;z-index:3;bottom:64px;right:max(15px,env(safe-area-inset-right));font-size:13px;color:#cbe6fa;background:#0c1930e0;margin:0;padding:7px 10px;border-radius:10px}
+#signature-form{text-align:left}
+#signature-form label{display:grid;gap:6px;margin-bottom:13px;font-size:14px;color:#c9ebf8}
+#signature-form input{width:100%;color:#f0fbff;background:#061327;border:1px solid #84b7d96f;border-radius:9px;padding:9px 10px;font:inherit;min-height:41px}
+#signature-form input:focus{outline:2px solid #a1ebff;outline-offset:2px}
+#signature-form .actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:13px}
+#share-status{font-size:13px;margin:9px 0 0;min-height:18px;text-align:center;color:#b8eef2}
+dialog{border:1px solid #97cfff6e;background:#0b1b30f5;color:#e5f6ff;border-radius:20px;max-width:min(89vw,420px);padding:25px;box-shadow:0 18px 80px #050818bf;text-align:center}
+dialog::backdrop{background:#050b1a9a}
+dialog h2{margin:0 0 11px;font-size:22px}dialog p{margin:0 0 19px;line-height:1.75}
+@media(max-aspect-ratio:4/5){
+  .merry{top:82%;font-size:clamp(37px,10.4vw,69px)}
+  #code{left:5.5%;top:max(16px,env(safe-area-inset-top));height:65px;width:min(72vw,265px);transition:none}
+  #code-lines{mask-image:linear-gradient(to bottom,transparent 0%,#000 50%)}
+  .code-row{font-size:clamp(11.5px,3vw,14px)}
+  #signatures{top:86%;width:76vw;gap:12px}#signatures button{min-height:33px}
+  .controls{right:50%;translate:50% 0;bottom:max(24px,env(safe-area-inset-bottom));white-space:nowrap}
+}
+@media(max-height:540px) and (min-aspect-ratio:4/5){.merry{top:86.5%;font-size:clamp(27px,7.1vmin,49px)}#signatures{top:91%;width:min(37vw,350px);gap:9px}#signatures span{font-size:12px}.controls{gap:5px;bottom:max(8px,env(safe-area-inset-bottom));right:8px}.controls button{padding:6px 8px;font-size:12px;min-height:30px}}
+@media(prefers-reduced-motion:reduce){.merry,#signatures{transition:none}.code-row:last-child,.code-row:last-child .code-text::after,#entry .entry-star{animation:none}}
+
+#touch-tree{position:absolute;z-index:1;touch-action:none;visibility:hidden;cursor:grab;border-radius:48%;outline-offset:-4px}
+#touch-tree:active{cursor:grabbing} main.ready #touch-tree{visibility:visible}
+main.guiding #touch-tree,main.guiding #star,main.guiding #signatures{visibility:hidden;pointer-events:none}
+main.guiding .merry{opacity:0}
+main.guiding #code{opacity:.23}
+#touch-flight,#touch-hud{display:none}
+main.touch-flight #touch-flight{display:block;position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab}
+main.touch-flight #touch-flight:active{cursor:grabbing}
+main.touch-flight #touch-hud{display:grid;position:absolute;z-index:3;left:50%;bottom:max(67px,calc(env(safe-area-inset-bottom) + 58px));transform:translateX(-50%);width:min(92%,390px);justify-items:center;gap:9px;pointer-events:none;text-align:center}
+#touch-hud p{margin:0;padding:9px 15px;border-radius:15px;background:#071223dc;border:1px solid #a2c9f354;color:#eef7ff;font-size:14px;line-height:1.45}
+#touch-hud button{pointer-events:auto}
+#touch-replay{position:absolute;top:max(14px,env(safe-area-inset-top));left: max(14px,env(safe-area-inset-left));z-index:2;visibility:hidden}
+main.ready:not(.guiding):not(.camera-active) #touch-replay{visibility:visible}
+#enter-touch{font-size:16px;padding:11px 27px;border-color:#a4e3fa8d;background:#142a49be;min-height:44px}
+#enter-show,#enter-camera{font-size:14px;min-height:38px}
+@media(max-aspect-ratio:4/5){#touch-replay{left:auto;right:max(12px,env(safe-area-inset-right));top:max(56px,calc(env(safe-area-inset-top) + 43px));font-size:13px;min-height:34px}}
+#share-card{visibility:hidden;z-index:2;position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))}
+main.entered #share-card{visibility:visible}
+#camera-toggle{visibility:hidden}main.ready #camera-toggle,main.camera-active #camera-toggle{visibility:visible}
+#gesture-panel{z-index:3;position:absolute;right:max(16px,env(safe-area-inset-right));top:11%;width:min(225px,38vw);background:#071225e8;border:1px solid #93dafa88;color:#effaff;border-radius:13px;padding:11px;box-shadow:0 8px 32px #020a1c90;text-align:left;font-size:13px;line-height:1.53}
+#gesture-panel[hidden],#gesture-preview[hidden],#gesture-pointer[hidden]{display:none}
+#gesture-preview{position:relative;overflow:hidden;border-radius:7px;aspect-ratio:4/3;margin-bottom:6px;background:#061222}
+#gesture-video{display:block;width:100%;height:100%;object-fit:fill;transform:scaleX(-1)}
+#gesture-preview:after{content:"";position:absolute;border:1px dashed #ceeeff74;inset:10%;border-radius:8px;pointer-events:none}
+#gesture-panel[data-locked=true] #gesture-preview:after{border-color:#9fead8;border-style:solid;box-shadow:inset 0 0 13px #7ce4c749}
+#gesture-pointer{position:absolute;width:9px;height:9px;transform:translate(-50%,-50%);border-radius:50%;background:#f8ffff;box-shadow:0 0 9px 3px #81e8ff;z-index:1;pointer-events:none}
+#gesture-guide{font-weight:700;display:block;margin:0 0 2px}#gesture-feedback{margin:0 0 5px;font-size:12px;color:#d0eaf5}
+#gesture-progress{width:100%;height:5px;accent-color:#9deeff;display:block;margin:0 0 6px}#camera-close{min-height:30px;font-size:12px;padding:6px 8px}
+#interaction-hint{position:absolute;left:50%;top:76.5%;translate:-50% 0;white-space:nowrap;color:#d3edf99b;font:500 12px/1.35 system-ui,sans-serif;visibility:hidden;pointer-events:none;background:#07304420;border-radius:7px;padding:3px 6px}
+main.ready #interaction-hint{visibility:visible}main.guiding #interaction-hint{visibility:hidden}
+@media(max-aspect-ratio:4/5){
+ #interaction-hint{top:75.5%;font-size:11px}
+ #gesture-panel{width:min(147px,42vw);top:12%;right:max(9px,env(safe-area-inset-right));padding:8px;font-size:12px}
+ #gesture-feedback{font-size:11px}
+ #share-card{font-size:13px;min-height:35px;padding:6px 9px;right:max(12px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top))}
+ .controls{width:calc(100vw - 22px);max-width:380px;justify-content:center;gap:5px;bottom:max(13px,env(safe-area-inset-bottom))}
+ .controls button{padding:7px 8px;font-size:12px;min-height:38px}
+ #flare{display:none}
+ #code{width:min(59vw,256px)}
+}
+@media(max-height:570px) and (max-aspect-ratio:4/5){.merry{top:78%;font-size:32px}#signatures{top:83%}#interaction-hint{top:72%}#gesture-preview{aspect-ratio:2/1}}
+</style>
+</head>
+<body>
+<main id="scene">
+  <img id="sky" src="aurora.webp" alt="" fetchpriority="high">
+  <canvas id="lights" aria-hidden="true"></canvas>
+  <div id="touch-tree" role="button" tabindex="0" aria-label="点树散开星光；左右滑动，或用方向键转动树"></div>
+  <div id="touch-flight" role="region" aria-label="在画面上拖动星光"></div>
+  <aside id="touch-hud"><p id="touch-instruction" aria-live="polite">用手指拖着星光走</p><button id="touch-exit" type="button">退出引路</button></aside>
+  <aside id="code" aria-hidden="true"><div id="code-lines"></div></aside>
+  <h1 class="merry">Merry Christmas</h1>
+  <div id="signatures" role="group" aria-label="贺卡署名">
+    <button id="edit-to" type="button" aria-label="设置收礼人"><small>TO</small><span id="to-name" class="placeholder">点击填写收礼人</span></button>
+    <button id="edit-from" type="button" aria-label="设置送礼人"><small>FROM</small><span id="from-name" class="placeholder">点击填写送礼人</span></button>
+  </div>
+  <audio id="score" src="aurora-afterglow.mp3" preload="auto" loop playsinline></audio>
+  <button id="star" type="button" aria-label="点亮星星，打开圣诞祝福"></button>
+  <p id="interaction-hint">左右滑动环看 · 点树顶读祝福</p>
+  <button id="share-card" type="button">分享贺卡</button>
+  <button id="touch-replay" type="button">触摸引路</button>
+  <aside id="gesture-panel" aria-label="手势引路" hidden>
+    <div id="gesture-preview" hidden><video id="gesture-video" playsinline muted></video><i id="gesture-pointer" hidden></i></div>
+    <strong id="gesture-guide"></strong>
+    <p id="gesture-feedback" aria-live="polite"></p>
+    <progress id="gesture-progress" max="1" value="0" aria-label="手势完成进度"></progress>
+    <button id="camera-close" type="button">改用触摸</button>
+  </aside>
+  <p id="audio-note" role="status" hidden></p><div class="controls"><button id="camera-toggle" type="button" aria-pressed="false">手势模式</button><button id="music" type="button" aria-pressed="false">开音乐</button><button id="replay" type="button">再看一次</button><button id="flare" type="button">点亮星光</button><button id="wish" type="button">圣诞祝福</button></div>
+  <dialog id="card" aria-labelledby="cardTitle"><h2 id="cardTitle">圣诞快乐</h2><p id="cardText">愿这个冬天有人陪你看灯，也有留给自己慢慢过的好日子。</p><form method="dialog"><button>回去看树</button></form></dialog>
+  <dialog id="names" aria-labelledby="names-title">
+    <h2 id="names-title">写上两个名字</h2>
+    <form id="signature-form">
+      <label>送给谁<input id="to-input" type="text" maxlength="20" placeholder="收礼人的名字" autocomplete="off"></label>
+      <label>谁送的<input id="from-input" type="text" maxlength="20" placeholder="送礼人的名字" autocomplete="off"></label>
+      <div class="actions"><button type="submit">保存名字</button><button id="copy-card" type="button">复制带名字的链接</button><button id="cancel-names" type="button">取消</button></div>
+      <p id="share-status" role="status"></p>
+      <input id="share-url" type="text" readonly aria-label="可手动复制的链接" hidden>
+    </form>
+  </dialog>
+  <section id="entry" aria-label="进入圣诞贺卡">
+    <div class="entry-star" aria-hidden="true">✧</div><p class="entry-title">Merry Christmas</p>
+    <button id="enter-touch" type="button">用手指引路</button>
+    <button id="enter-show" type="button">进入雪夜</button>
+    <button id="enter-camera" type="button">用摄像头玩</button>
+    <p class="entry-hint">改版预览 · 触摸和普通观赏不用授权。</p>
+  </section>
+  <noscript>请在支持 JavaScript 的浏览器里打开这封圣诞贺卡。</noscript>
+</main>
+<script src="music-motion.js" defer></script>
+<script src="winter-space.js?v=sleigh-12" defer></script>
+<script src="flight-motion.js?v=12" defer></script>
+<script src="tree.js?v=sleigh-12" defer></script>
+<script src="card.js?v=touch-11" defer></script>
+<script type="module" src="gesture-camera.mjs?v=space-touch-11"></script>
+</body>
+</html>
