@@ -522,7 +522,7 @@
   function prepareRider(){
     if(riderStageLoading)return;
     riderStageLoading=true;
-    import('./rider-stage.mjs?v=aurora-3d-1').then(({createRiderStage})=>{riderStage=createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
+    import('./rider-stage.mjs?v=real-1').then(async ({createRiderStage})=>{riderStage=await createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
   }
   if (typeof requestIdleCallback==='function')requestIdleCallback(prepareRider,{timeout:1600});
   else setTimeout(prepareRider,350);

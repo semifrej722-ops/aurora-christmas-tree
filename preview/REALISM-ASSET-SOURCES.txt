@@ -1,0 +1,10 @@
+Reindeer by tevy, version 1, CC0 1.0:
+https://tevy.dev/models/reindeer
+
+Santa Claus Rigged by Grab3D, CC0 1.0, AI-assisted base prepared by the asset publisher:
+https://grab3d.com/models/characters/santa-claus/
+https://grab3d.com/dl/santa-claus/LICENSE.txt
+
+Saddle, bridle, seated pose, landing animation and web lighting were adapted to
+this project in Blender. The original animations bundled with either model
+are not used in the landing performance.
