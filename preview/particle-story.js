@@ -96,7 +96,7 @@
   }
   function create(){
     let s=11368933; const rand=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
-    const deer=shape(rand), table=['#e6f6ff','#91d5ff','#d69e72','#f2c194','#d09457','#fff4dc','#fa5c57','#97505e','#ffb087'];
+    const deer=shape(rand), table=['#e6f6ff','#91d5ff','#e6b187','#ffd9a1','#e3a965','#fff7e7','#ff6a64','#bd6973','#ffbf9c'];
     // Shuffle spatial order so branches and limbs form throughout the transition.
     for(let i=deer.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[deer[i],deer[j]]=[deer[j],deer[i]];}
     const n=2800, items=Array.from({length:n},(_,i)=>{
@@ -165,10 +165,13 @@
         }else if(phase==='rider'||phase==='land'){
           alpha*=.8+.20*Math.sin(t*3.9+a)**2;
         }
+        const portraiture=phase==='rider'||phase==='land'||(phase==='assemble'&&p>.85)||(phase==='seed'&&p<.2);
+        if(portraiture){sz*=mobile?1.25:1.47;alpha*=1.33;}
         ctx.globalAlpha=clamp(alpha);
         ctx.fillStyle=table[c];
+        if(portraiture&&i%5===0){ctx.globalAlpha*=.24;ctx.fillRect(px-sz,py-sz,sz*2,sz*2);ctx.globalAlpha=clamp(alpha);}
         ctx.fillRect(px-sz*.5,py-sz*.5,sz,sz);
-        if(i%37===0){
+        if(i%29===0){
           ctx.globalAlpha*=.3;
           ctx.fillRect(px-sz*2,py-sz*.26,sz*4,sz*.52);
           ctx.fillRect(px-sz*.26,py-sz*2,sz*.52,sz*4);
