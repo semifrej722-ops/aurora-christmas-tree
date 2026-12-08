@@ -1,4 +1,4 @@
-import {palmFrom,makeGestureState} from './gesture-state.mjs?v=fluid-1';
+import {openHandFrom,makeOpenHandState} from './gesture-state.mjs?v=whole-hand-1';
 const $=id=>document.getElementById(id);
 const button=$('camera-toggle'), panel=$('gesture-panel'), video=$('gesture-video'), guide=$('gesture-guide'),
       feedback=$('gesture-feedback'), slider=$('gesture-progress'), closeButton=$('camera-close'),
@@ -47,7 +47,7 @@ async function start(){
  let acquired=null;
  try{
    // Initiate permission while still processing the user click. Never request audio.
-   acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:360},height:{ideal:270},frameRate:{ideal:24,max:30}}});
+   acquired=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:480},height:{ideal:360},frameRate:{ideal:24,max:30}}});
    if(mine!==generation){acquired.getTracks().forEach(x=>x.stop());return;}
    const track=acquired.getVideoTracks()[0];
    if(!track){acquired.getTracks().forEach(x=>x.stop());throw Error('No video track');}
@@ -61,11 +61,12 @@ async function start(){
    const deadline=new Promise((_,reject)=>{loadTimer=setTimeout(()=>reject(Error('Hand module still loading')),32000);});
    const d=await Promise.race([buildDetector(),deadline]).finally(()=>clearTimeout(loadTimer));
    if(mine!==generation)return;
-   const state=makeGestureState();
+   const state=makeOpenHandState();
+   let unlocked=false;
    let lastInFrame=-1,lastScan=-1000,notice='',noHandsSince=null,processing=false;
    cameraFrame=typeof video.requestVideoFrameCallback==='function'&&typeof video.cancelVideoFrameCallback==='function';
    const schedule=()=>{tick=cameraFrame?video.requestVideoFrameCallback(poll):requestAnimationFrame(poll);};
-   status('1 / 2 伸出食指','对准摄像头，让星光找到你的手指。');
+   status('1 / 2 张开手掌','手心朝镜头，整只手放进取景框。');
    async function poll(now){
      if(mine!==generation)return;
      schedule();
@@ -76,23 +77,33 @@ async function start(){
        const mark=await d.landmarks(video);
        if(mine!==generation)return;
        now=performance.now();
-       const p=palmFrom(mark,video.videoWidth/video.videoHeight||1);
+       const p=openHandFrom(mark,video.videoWidth/video.videoHeight||1);
        const next=state.update(p,now);
-       panel.dataset.locked=p&&(p.point||next.stage==='trace')?'true':'false';
-       if(p||next.paused)pointer.hidden=!p||(!p.point&&next.stage==='palm');
-       if(p){ noHandsSince=null;pointer.style.left=(p.indexX*100)+'%';pointer.style.top=(p.indexY*100)+'%'; }
-       else if(noHandsSince===null)noHandsSince=now;
+       panel.dataset.locked=p?'true':'false';
+       panel.dataset.pose=p?.pose??'missing';
+       pointer.hidden=!p;
+       if(p){
+         noHandsSince=null;
+         pointer.style.left=(p.x*100)+'%';pointer.style.top=(p.y*100)+'%';
+       }else if(noHandsSince===null)noHandsSince=now;
        progress(next.level);
        if(next.stage==='palm'){
-         const id=now-(noHandsSince??now)>3500?'search':'palm';
-         if(id!==notice){status('1 / 2 伸出食指',id==='search'?'没看到手，试着抬高一点、对准光线。':'对准摄像头，让星光找到你的手指。');notice=id;}
+         const id=p ? (p.pose==='open'?'open':'seen') : now-(noHandsSince??now)>2000?'search':'palm';
+         if(id!==notice){
+           status(id==='search'?'还没看到手':'1 / 2 张开手掌',
+             id==='search'?'让手心朝镜头，整只手入框，避开逆光。':id==='open'?'认到张开的手了。':id==='seen'?'已看到手，把手指张开就能召来雪橇。':'手心朝镜头，整只手放进取景框。');
+           notice=id;
+         }
        }else if(next.stage==='trace'){
-         if(!notice.startsWith('trace'))events('unlock',{x:next.x,y:next.y});
-         if(!p){if(next.paused){notice='trace-wait';status('星光停住了','把食指放回取景框，就能接着引路。');}return;}
-         if(next.enough&&next.centre){notice='trace-dock';status('在这里降落','拇指捏住食指，或在圈里停一秒。');}
-         else if(next.enough){notice='trace-centre';status('把星光带进光圈','进圈后捏一下，或停一秒降落。');}
-         else {notice='trace-go';status('2 / 2 牵着星光走','慢慢移动食指，不用画标准图形。');}
-         if(p)events('move',{x:next.x,y:next.y,trace:next.trace,level:next.level,landing:next.centre&&next.enough});
+         if(!unlocked&&p){unlocked=true;events('unlock',{x:next.x,y:next.y});}
+         if(!p){if(next.paused){notice='trace-wait';status('手出框了','把手放回取景框，雪橇会接着跟你走。');}return;}
+         const id=next.closing&&next.canLand?'closing':'trace-go';
+         if(id!==notice){
+           status(id==='closing'?'正在降落…':'2 / 2 握拳降落',
+             id==='closing'?'握住一下，让雪橇落地。':'移动手掌能引路。想降落时直接握拳，不用对准圆圈。');
+           notice=id;
+         }
+         events('move',{x:next.x,y:next.y,trace:next.trace,level:next.level,landing:next.closing&&next.canLand});
        }else if(next.stage==='done'){
          release(true);status('雪橇降落了','看，星尘正在长成圣诞树。');progress(1);
          events('done',{x:next.x,y:next.y,direction:next.direction,loop:next.loop});

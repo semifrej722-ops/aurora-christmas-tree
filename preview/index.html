@@ -141,6 +141,8 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
 @media(max-height:460px) and (min-aspect-ratio:6/5){#entry{position:absolute;grid-template-columns:minmax(148px,26vw) auto;grid-template-rows:repeat(6,auto);column-gap:18px}#entry .opening-art{grid-area:1/1/7/2;width:min(26vw,65svh)}#entry>*:not(.opening-art){grid-column:2}}
 @media(prefers-reduced-motion:reduce){#entry,main.entered #entry,#entry #enter-touch{transition:none}}
 
+#gesture-panel[data-locked=true] #gesture-pointer{width:17px;height:17px;background:#d8ffff50;border:1px solid #effffb;box-shadow:0 0 9px 3px #81e8ff70}
+#gesture-panel[data-pose=closed] #gesture-pointer{width:12px;height:12px;background:#ffcc78b0;border-color:#fff0bc;box-shadow:0 0 13px 4px #ffb65c8c}
 </style>
 </head>
 <body>
@@ -161,7 +163,7 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
   <p id="interaction-hint">左右滑动环看 · 点树顶读祝福</p>
   <button id="share-card" type="button">分享贺卡</button>
   <button id="touch-replay" type="button">触摸引路</button>
-  <aside id="gesture-panel" aria-label="手势引路" hidden>
+  <aside id="gesture-panel" aria-label="张手和握拳引路" hidden>
     <div id="gesture-preview" hidden><video id="gesture-video" playsinline muted></video><i id="gesture-pointer" hidden></i></div>
     <strong id="gesture-guide"></strong>
     <p id="gesture-feedback" aria-live="polite"></p>
@@ -186,7 +188,7 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
     <h2 class="opening-title" id="opening-title">捎一颗星给你</h2>
     <p class="opening-copy">跟着这束光，去接雪夜里的雪橇。</p>
     <button id="enter-touch" type="button">用手指引路 <span aria-hidden="true">↗</span></button>
-    <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">用摄像头玩</button></div>
+    <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">张手／握拳</button></div>
     <p class="entry-hint">改版预览 · 不开摄像头也能玩</p>
   </section>
   <noscript>请在支持 JavaScript 的浏览器里打开这封圣诞贺卡。</noscript>
@@ -196,7 +198,7 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
 <script src="flight-motion.js?v=12" defer></script>
 <script src="tree.js?v=sleigh-12" defer></script>
 <script src="card.js?v=touch-11" defer></script>
-<script type="module" src="gesture-camera.mjs?v=space-touch-11"></script>
+<script type="module" src="gesture-camera.mjs?v=whole-hand-1"></script>
 <script>
 
 (() => {
