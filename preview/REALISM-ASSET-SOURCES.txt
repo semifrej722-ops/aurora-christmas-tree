@@ -8,3 +8,9 @@ https://grab3d.com/dl/santa-claus/LICENSE.txt
 Saddle, bridle, seated pose, landing animation and web lighting were adapted to
 this project in Blender. The original animations bundled with either model
 are not used in the landing performance.
+
+Reindeer refinement rebuilt the branch shape of the antlers, added modeled
+eyelids and irises, and retinted the original coat with a layered short
+winter ruff. The deer skeleton and planted-hoof landing remain intact.
+Anatomical reference:
+https://www.fws.gov/species/woodland-caribou-rangifer-tarandus-caribou

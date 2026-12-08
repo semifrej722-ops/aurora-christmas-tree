@@ -121,7 +121,7 @@
       g.addColorStop(0,'rgba(254,190,111,'+(.28*shadow)+')');g.addColorStop(1,'rgba(187,197,217,0)');
       ctx.translate(cx,base);ctx.scale(1,.2);ctx.translate(-cx,-base);ctx.fillStyle=g;
       ctx.fillRect(cx-scale*.48,base-scale*.47,scale*.96,scale*.94);ctx.restore();
-      if(phase==='land'||phase==='seed'||phase==='grow'){
+      if((!mesh&&phase==='land')||phase==='seed'||phase==='grow'){
         const u=phase==='land'?Math.max(0,(p-.69)/.31)*.33:phase==='seed'?.33+.52*p:.85+.15*p;
         const a=(1-u)**1.6*(phase==='land'?Math.max(0,(p-.69)*6):.85);
         if(a>0){

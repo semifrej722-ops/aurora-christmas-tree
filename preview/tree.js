@@ -522,7 +522,7 @@
   function prepareRider(){
     if(riderStageLoading)return;
     riderStageLoading=true;
-    import('./rider-stage.mjs?v=real-1').then(async ({createRiderStage})=>{riderStage=await createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
+    import('./rider-stage.mjs?v=reindeer-2').then(async ({createRiderStage})=>{riderStage=await createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
   }
   if (typeof requestIdleCallback==='function')requestIdleCallback(prepareRider,{timeout:1600});
   else setTimeout(prepareRider,350);
@@ -600,8 +600,14 @@
       glow(0,0,pool*.65,'211,170,126',landed*.21);ctx.restore();
       for(const [x,y] of model.feet){
         const f=clamp(1-(baseY-y)/(H*.19))*(phase==='seed'?1-M.progress:1);if(f<=0)continue;
-        ctx.save();ctx.translate(x,baseY+2);ctx.scale(1,.26);
+        const footY=y+(baseY-model.ground);
+        ctx.save();ctx.translate(x,footY+2);ctx.scale(1,.30);
         glow(0,0,Math.max(9,Math.min(W*.048,H*.036)),'3,8,19',.82*f);ctx.restore();
+        if(model.contact&&phase==='land'&&progress>.68){
+          ctx.save();ctx.globalAlpha=.17*f;
+          ctx.fillStyle='#030711';ctx.beginPath();ctx.ellipse(x,footY+1.1,Math.max(6,W*.012),Math.max(1.6,W*.0036),0,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
         if(!reduced && phase==='land'&&progress>.68){
           const n=clamp((progress-.68)/.26);
           ctx.save();
@@ -609,7 +615,7 @@
             const theta=j*2.399, radius=6+38*n*(.25+(j%3)*.25);
             ctx.globalAlpha=(1-n)*(.12+(j%3)*.11);
             ctx.fillStyle=j%3===0?'#ffdcb0':'#d6edfc';
-            ctx.fillRect(x+Math.cos(theta)*radius,baseY-Math.sin(n*Math.PI)*(4+j%3*5)+Math.sin(theta)*radius*.18,1.4+j%3*.33,1.25);
+            ctx.fillRect(x+Math.cos(theta)*radius,footY-Math.sin(n*Math.PI)*(4+j%3*5)+Math.sin(theta)*radius*.18,1.4+j%3*.33,1.25);
           }
           ctx.restore();
         }

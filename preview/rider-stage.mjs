@@ -31,11 +31,11 @@ function distribution(root,n){
 }
 async function loadAsset(){
  const options={cache:'force-cache'};
- const res=await fetch('./ride-film-v1.json',options);if(!res.ok)throw Error('asset manifest');
+ const res=await fetch('./ride-film-v2.json',options);if(!res.ok)throw Error('asset manifest');
  const {pieces,bytes}=await res.json();
  if(!Number.isInteger(bytes)||bytes<=0||bytes>8500000||!Array.isArray(pieces)||pieces.length>20)throw Error('asset bounds');
  const parts=await Promise.all(pieces.map(async p=>{
-   if(!/^ride-film-v1-\d+\.part$/.test(p))throw Error('asset name');
+   if(!/^ride-film-v2-\d+\.part$/.test(p))throw Error('asset name');
    const r=await fetch('./'+p,options);if(!r.ok)throw Error('asset part');
    return new Uint8Array(await r.arrayBuffer());
  }));
@@ -61,7 +61,7 @@ export async function createRiderStage(scene){
  const key=new T.DirectionalLight(0xffdbb4,3.15);key.position.set(3,5,5);stage.add(key);
  const rim=new T.DirectionalLight(0xb6d9ff,3.3);rim.position.set(-3,4,-5);stage.add(rim);
  const fill=new T.DirectionalLight(0xf0dfd9,.63);fill.position.set(3,1,3.5);stage.add(fill);
- const camera=new T.OrthographicCamera();camera.position.set(0,0,12);camera.updateMatrixWorld();
+ const camera=new T.OrthographicCamera();camera.position.set(0,1.94,12);camera.lookAt(0,0,0);camera.updateMatrixWorld();
  const root=new T.Group();stage.add(root);root.add(gltf.scene);gltf.scene.rotation.y=Math.PI/2;
  gltf.scene.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;});
  const clips=gltf.animations.filter(clip=>clip.tracks.length>0&&clip.duration>0);
@@ -77,6 +77,8 @@ export async function createRiderStage(scene){
  const hoofNames=['front_hoof_L','front_hoof_R','hind_hoof_L','hind_hoof_R'];
  const hooves=hoofNames.map(n=>gltf.scene.getObjectByName(n)).filter(Boolean);
  const guideBone=gltf.scene.getObjectByName('head');
+ const ears=['ear_L','ear_R','tail'].map(n=>gltf.scene.getObjectByName(n)).filter(Boolean).map(o=>({o,rest:o.quaternion.clone()}));
+ const signal=V(0,0,1), tilt=new T.Quaternion();
  let prevW=0,prevH=0,lost=false;
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;hide();scene.dataset.riderEngine='fallback';});
  canvas.addEventListener('webglcontextrestored',()=>{lost=false;scene.dataset.riderEngine='mesh';});
@@ -92,7 +94,14 @@ export async function createRiderStage(scene){
   root.rotation.y=p.turn+orbit-.08;
   const k=M.phase==='land'?M.progress:M.phase==='seed'?1:0;
   for(const {action,until} of actions){action.paused=false;action.time=Math.min(until,k*duration);}
-  mixer.update(0);stage.updateMatrixWorld(true);
+  mixer.update(0);
+  for(let i=0;i<ears.length;i++){
+   const {o,rest}=ears[i],e=M.elapsed??0;
+   const u=(e+i*.43)%3.33;
+   const flick=!reduce&&M.phase==='rider'&&e>.15?Math.sin(u*16)*Math.exp(-((u-1.24)**2)*19)*.15:0;
+   o.quaternion.copy(rest).multiply(tilt.setFromAxisAngle(signal,flick*(i===1?-1:1)));
+  }
+  stage.updateMatrixWorld(true);
   const alpha=motionBlend(M);
   if(alpha>.006){canvas.hidden=false;canvas.style.opacity=String(alpha);renderer.render(stage,camera);}else hide();
   function project(v){v.project(camera);return [(v.x+1)*w*.5,(1-v.y)*h*.5];}
