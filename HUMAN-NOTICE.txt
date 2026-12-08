@@ -1,0 +1,5 @@
+Human runtime: https://github.com/vladmandic/human (MIT)
+Hand models distributed by Human; model information and credits:
+https://github.com/vladmandic/human/blob/main/MODELS.md
+TensorFlow.js WASM 4.22.0: https://github.com/tensorflow/tfjs (Apache 2.0).
+Hand inference happens on the visitor's device. All other model types are disabled.
