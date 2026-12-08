@@ -111,6 +111,36 @@ main.ready #interaction-hint{visibility:visible}main.guiding #interaction-hint{v
  #code{width:min(59vw,256px)}
 }
 @media(max-height:570px) and (max-aspect-ratio:4/5){.merry{top:78%;font-size:32px}#signatures{top:83%}#interaction-hint{top:72%}#gesture-preview{aspect-ratio:2/1}}
+
+/* The cover is a short scene of its own. The existing snow valley stays behind it. */
+#entry{
+  display:grid;place-content:center;justify-items:center;gap:0;
+  padding:max(12px,env(safe-area-inset-top)) 18px max(12px,env(safe-area-inset-bottom));
+  background:radial-gradient(ellipse at 50% 39%,#16304b42,transparent 62%),linear-gradient(135deg,#030817b8,#03071575 54%,#070c20aa);
+  transition:opacity .57s cubic-bezier(.25,.72,.25,1),visibility 0s;
+}
+main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .57s cubic-bezier(.25,.72,.25,1),visibility 0s .57s}
+#entry .opening-art{position:relative;width:min(70vw,36svh,328px);aspect-ratio:1;align-self:center;margin:-2vmin auto -2.3vmin;isolation:isolate}
+#entry .opening-art::before{content:"";position:absolute;inset:7%;z-index:-1;border-radius:50%;background:radial-gradient(ellipse,#abdcff23,transparent 71%);filter:blur(12px)}
+#opening-spark{position:absolute;z-index:0;inset:0;pointer-events:none}
+#entry .opening-fallback{display:grid;place-content:center;position:absolute;inset:0;color:#fff1c7;font:400 clamp(72px,19vmin,168px)/1 Georgia,serif;text-shadow:0 0 22px #ffcb7a88,0 0 47px #a2dcff81;pointer-events:none}
+#entry[data-art=ready] .opening-fallback{visibility:hidden}
+#entry .opening-kicker{margin:0;color:#b5d1e7;font:500 10px/1.4 ui-monospace,monospace;letter-spacing:.28em}
+#entry .opening-title{margin:9px 0 0;color:#f1f8ff;font:400 clamp(34px,9vmin,68px)/1.16 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.1em;text-indent:.1em;text-shadow:0 3px 29px #8ad0ff40}
+#entry .opening-copy{margin:12px 0 0;font:400 clamp(13px,2vw,16px)/1.55 system-ui,sans-serif;letter-spacing:.08em;color:#bdd2e3}
+#entry #enter-touch{min-height:48px;margin:23px 0 7px;padding:0 22px;color:#101f31;background:#e4f2fb;border:1px solid #f6fbff;border-radius:99px;font:600 15px/1.2 system-ui,sans-serif;box-shadow:0 0 24px #a3daff45;transition:transform .2s,box-shadow .2s}
+#entry #enter-touch:hover,#entry #enter-touch:focus-visible{transform:translateY(-2px);box-shadow:0 0 34px #a3daff70;outline:2px solid #bce9ff;outline-offset:4px}
+#entry #enter-touch span{margin-left:8px;font-size:18px}
+#entry .opening-options{display:flex;align-items:center;justify-content:center;gap:5px}
+#entry .opening-options button{background:transparent;border-color:transparent;color:#d7e7f4;box-shadow:none;font:500 13px/1.2 system-ui,sans-serif;padding:8px 10px;min-height:44px}
+#entry .opening-options button:hover,#entry .opening-options button:focus-visible{background:#b7e3ff1d;border-color:#b7e3ff3d}
+#entry .opening-options i{width:3px;height:3px;border-radius:50%;background:#90b0c9}
+#entry .entry-hint{margin:5px 0 0;color:#9fb7cd;font-size:11px}
+@media(max-height:560px){#entry .opening-art{width:min(56vw,31svh,212px);margin:0 auto -2px}
+#entry .opening-copy{margin-top:6px}#entry #enter-touch{margin-top:12px}#entry .opening-title{margin-top:4px}}
+@media(max-height:460px) and (min-aspect-ratio:6/5){#entry{position:absolute;grid-template-columns:minmax(148px,26vw) auto;grid-template-rows:repeat(6,auto);column-gap:18px}#entry .opening-art{grid-area:1/1/7/2;width:min(26vw,65svh)}#entry>*:not(.opening-art){grid-column:2}}
+@media(prefers-reduced-motion:reduce){#entry,main.entered #entry,#entry #enter-touch{transition:none}}
+
 </style>
 </head>
 <body>
@@ -150,12 +180,14 @@ main.ready #interaction-hint{visibility:visible}main.guiding #interaction-hint{v
       <input id="share-url" type="text" readonly aria-label="可手动复制的链接" hidden>
     </form>
   </dialog>
-  <section id="entry" aria-label="进入圣诞贺卡">
-    <div class="entry-star" aria-hidden="true">✧</div><p class="entry-title">Merry Christmas</p>
-    <button id="enter-touch" type="button">用手指引路</button>
-    <button id="enter-show" type="button">进入雪夜</button>
-    <button id="enter-camera" type="button">用摄像头玩</button>
-    <p class="entry-hint">改版预览 · 触摸和普通观赏不用授权。</p>
+  <section id="entry" aria-labelledby="opening-title">
+    <div class="opening-art" aria-hidden="true"><span class="opening-fallback">✦</span><canvas id="opening-spark"></canvas></div>
+    <p class="opening-kicker">AURORA POST · 01</p>
+    <h2 class="opening-title" id="opening-title">捎一颗星给你</h2>
+    <p class="opening-copy">跟着这束光，去接雪夜里的雪橇。</p>
+    <button id="enter-touch" type="button">用手指引路 <span aria-hidden="true">↗</span></button>
+    <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">用摄像头玩</button></div>
+    <p class="entry-hint">改版预览 · 不开摄像头也能玩</p>
   </section>
   <noscript>请在支持 JavaScript 的浏览器里打开这封圣诞贺卡。</noscript>
 </main>
@@ -165,5 +197,112 @@ main.ready #interaction-hint{visibility:visible}main.guiding #interaction-hint{v
 <script src="tree.js?v=sleigh-12" defer></script>
 <script src="card.js?v=touch-11" defer></script>
 <script type="module" src="gesture-camera.mjs?v=space-touch-11"></script>
+<script>
+
+(() => {
+  'use strict';
+  const scene=document.getElementById('scene'), cover=document.getElementById('entry'), canvas=document.getElementById('opening-spark');
+  if(!scene||!cover||!canvas||typeof ResizeObserver==='undefined')return;
+  const ctx=canvas.getContext('2d',{alpha:true}); if(!ctx)return;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seed=72819, size=0, ratio=1, raf=0, start=null, prev=-Infinity, departed=null, aimX=0, aimY=0, tiltX=0, tiltY=0, entered=false;
+  const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  const TAU=Math.PI*2;
+  const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const ease=t=>1-(1-t)**3;
+  const dots=Array.from({length:330},(_,i)=>{
+    const a=rand()*TAU, b=rand()*TAU, r=rand(), phase=rand(), flicker=rand();
+    const ring=i>=169, band=i>=276;
+    const angular=Math.abs((a/(Math.PI/2)+.5)%1-.5)*2;
+    const shape=.87*(.26+.74*(1-angular)**2.3);
+    const s=ring?(.8+r*.26):shape*(.40+.60*Math.sqrt(r));
+    return {a,b,r,phase,flicker,ring,band,x:Math.cos(a)*s,y:Math.sin(a)*s,z:(rand()-.5)*(.12+(1-s)*.26)};
+  });
+  function resize(){
+    const w=canvas.getBoundingClientRect().width; if(!w)return;
+    size=w; ratio=Math.min(devicePixelRatio||1,1.8);
+    canvas.width=canvas.height=Math.round(w*ratio);
+    if(!entered){ if(reduce)paint(0); else queue(); }
+  }
+  function queue(){if(!raf&&!document.hidden&&size)raf=requestAnimationFrame(paint);}
+  function paint(ts){
+    raf=0;
+    if(!size||document.hidden)return;
+    if(start===null)start=ts;
+    if(!reduce&&ts-prev<23){queue();return;} prev=ts;
+    const t=reduce?3:Math.max(0,(ts-start)/1000), open=ease(clamp(t/1.35));
+    const fading=departed===null?0:clamp((t-departed)/.56);
+    const alpha=1-fading, s=size*.46, cx=size*.5, cy=size*.49;
+    tiltX=mix(tiltX,aimX,.075);tiltY=mix(tiltY,aimY,.075);
+    ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,size,size);
+    const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,s*.92);
+    glow.addColorStop(0,'rgba(190,225,255,'+(.21*alpha)+')');
+    glow.addColorStop(.21,'rgba(119,200,249,'+(.09*alpha)+')');
+    glow.addColorStop(1,'rgba(63,160,244,0)');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,size,size);
+    const az=t*.61, nod=.26+tiltX*.19;
+    const cos=Math.cos(nod),sin=Math.sin(nod);
+    const palettes=['#f0f7ff','#aad9fb','#fce2af','#8cd4da'];
+    for(let i=0,n=size<207?275:dots.length;i<n;i++){
+      const d=dots[i],form=ease(clamp((open-d.phase*.19)/.81));
+      let x=d.x,y=d.y,z=d.z;
+      if(d.ring){
+        const a=d.a+az*(d.band?-.59:1),rad=.75+d.r*.29;
+        x=Math.cos(a)*rad; y=Math.sin(a)*rad*(d.band?.55:.31);z=Math.sin(a)*rad*.63;
+        const roll=d.band?.48:-.33,px=x;
+        x=x*Math.cos(roll)-y*Math.sin(roll);y=px*Math.sin(roll)+y*Math.cos(roll);
+      }
+      const X=x*cos+z*sin, Z=-x*sin+z*cos;
+      const Y=y+Z*tiltY*.14, p=1/(1-Z*.39);
+      const orbit=d.b+.53*t;
+      const cast=.39+.63*d.flicker;
+      const px=cx+s*(mix(Math.cos(orbit)*cast,X*p,form)+fading*.67*Math.cos(orbit));
+      const py=cy+s*(mix(Math.sin(orbit)*cast,Y*p,form)+fading*.67*Math.sin(orbit));
+      const tw=.69+.31*Math.sin(t*(1.5+d.phase*2.5)+d.b);
+      const strength=d.ring?(.24+.46*tw):(.53+.37*tw);
+      ctx.globalAlpha=clamp(strength*alpha*(.74+.3*p));
+      const radius=(d.ring?.47:.62)+d.r*(d.ring?.74:1.02);
+      ctx.fillStyle=palettes[i%11===0?2:d.band?3:i%3===0?1:0];
+      ctx.beginPath();ctx.arc(px,py,radius*p,0,TAU);ctx.fill();
+      if(!d.ring&&i%17===0){
+        ctx.globalAlpha*=.82;ctx.fillRect(px-radius*p*2.2,py-.32,radius*p*4.4,.64);
+        ctx.fillRect(px-.32,py-radius*p*2.2,.64,radius*p*4.4);
+      }
+    }
+    ctx.save();ctx.translate(cx,cy);ctx.globalAlpha=(.46+.24*open)*alpha;
+    ctx.fillStyle='#fff4d5';ctx.beginPath();
+    for(let j=0;j<8;j++){
+      const a=j*TAU/8,r=s*(j%2?.05:(j%4===0?.205:.25));
+      const x=Math.cos(a)*r,y=Math.sin(a)*r;
+      if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+    }
+    ctx.closePath();ctx.fill();ctx.restore();ctx.globalAlpha=1;
+    cover.dataset.art='ready';
+    if(!reduce&&fading<1)queue();
+  }
+  let ro=new ResizeObserver(resize);
+  ro.observe(canvas);
+  const stopObserver=new MutationObserver(()=>{
+    if(entered||!scene.classList.contains('entered'))return;
+    entered=true; ro.disconnect();stopObserver.disconnect();
+    if(reduce){cancelAnimationFrame(raf);raf=0;return;}
+    departed=Math.max(0,(performance.now()-(start??performance.now()))/1000);queue();
+  });
+  stopObserver.observe(scene,{attributes:true,attributeFilter:['class']});
+  cover.addEventListener('pointermove',e=>{
+    if(reduce||e.pointerType!=='mouse'||entered)return;
+    aimX=clamp((e.clientX/Math.max(1,innerWidth)-.5)*2,-1,1);
+    aimY=clamp((e.clientY/Math.max(1,innerHeight)-.5)*2,-1,1);
+  },{passive:true});
+  cover.addEventListener('pointerleave',()=>{aimX=aimY=0;});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){cancelAnimationFrame(raf);raf=0;}
+    else if(!entered&&!reduce)queue();
+  });
+  resize();
+})();
+
+</script>
 </body>
 </html>
