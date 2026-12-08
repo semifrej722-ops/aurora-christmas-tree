@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:true}),
+  const canvas=document.getElementById('lights'),ctx=canvas.getContext('2d',{alpha:true}),
     scene=document.getElementById('scene'),starButton=document.getElementById('star'),
     dialog=document.getElementById('card');
   const tau=2*Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -516,12 +516,37 @@
   const particleStory=window.ParticleStory, morphHUD=document.getElementById('morph-hud');
   const morphStatus=document.getElementById('morph-text'), morphOpen=document.getElementById('morph-open'),
         morphClose=document.getElementById('morph-close'), morphExit=document.getElementById('morph-exit');
-  let morph=null, morphVisual=null;
+  let morph=null, morphVisual=null, riderStage=null, riderStageLoading=false;
+  const envelope=document.getElementById('star-letter'), riderOrbit=document.getElementById('rider-orbit');
+  let riderAngle=0, targetRiderAngle=0, riderDrag=null;
+  function prepareRider(){
+    if(riderStageLoading)return;
+    riderStageLoading=true;
+    import('./rider-stage.mjs?v=aurora-3d-1').then(({createRiderStage})=>{riderStage=createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
+  }
+  if (typeof requestIdleCallback==='function')requestIdleCallback(prepareRider,{timeout:1600});
+  else setTimeout(prepareRider,350);
+  function turnRider(amount){targetRiderAngle=clamp(targetRiderAngle+amount,-.76,.70);}
+  riderOrbit.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    riderDrag={id:e.pointerId,x:e.clientX};riderOrbit.setPointerCapture(e.pointerId);
+  });
+  riderOrbit.addEventListener('pointermove',e=>{
+    if(riderDrag?.id!==e.pointerId)return;
+    turnRider((e.clientX-riderDrag.x)*.009);riderDrag.x=e.clientX;
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])riderOrbit.addEventListener(name,()=>{riderDrag=null;});
+  riderOrbit.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();turnRider(e.key==='ArrowLeft'?-.21:.21);}
+  });
+  envelope.onclick=()=>{document.getElementById('cardText').textContent='这颗星绕了一大圈，最后还是落在你这里。愿你这个冬天，有人记得，也有暖灯等你。';open();};
+
   const captions={tree:'张开手掌，让圣诞树散成星尘',scatter:'银白圣诞树，散成满天星尘',assemble:'星尘正在聚成圣诞老人和麋鹿',rider:'圣诞老人骑上麋鹿了 · 合拢手掌让它落地',land:'圣诞老人和麋鹿正在落地',seed:'星尘在雪地上聚拢',grow:'新的圣诞树，正从雪地长出来'};
-  const captionsTouch={tree:'点「散开」，把圣诞树化成星尘',rider:'圣诞老人骑上麋鹿了 · 点「成树」让它落地'};
+  const captionsTouch={tree:'点「散开」，把圣诞树化成星尘',rider:'左右拖动看骑鹿 · 点「成树」让它落地'};
   function setMorph(source){
     if(!particleStory||morph?.source===source)return;
     if(!morphVisual)morphVisual=particleStory.create();
+    prepareRider();riderAngle=targetRiderAngle=0;envelope.hidden=true;
     journey=null;flightPointer=null;drag=null;
     morph={source,story:particleStory.choreography(),phase:null};
     scene.classList.remove('touch-flight','guiding','particle-transition');
@@ -532,7 +557,7 @@
   }
   function removeMorph(){
     if(!morph)return;
-    morph=null;forceFrame=true;shown=true;
+    morph=null;forceFrame=true;shown=true;riderStage?.hide();riderOrbit.hidden=true;envelope.hidden=true;
     if(start!==undefined)start=Math.min(start,performance.now()-(REVEAL+2)*1000);
     scene.classList.remove('particle-mode','particle-transition');
     delete scene.dataset.morphPhase;
@@ -544,6 +569,9 @@
       morph.phase=phase;scene.dataset.morphPhase=phase;
       scene.classList.toggle('particle-transition',phase!=='tree');
       morphStatus.textContent=(morph.source==='touch'?captionsTouch[phase]:null)||captions[phase];
+      riderOrbit.hidden=!(phase==='rider'&&riderStage&&scene.dataset.riderEngine==='mesh');
+      envelope.hidden=!(phase==='tree'&&M.cycle>0);
+      if(phase==='scatter')riderAngle=targetRiderAngle=0;
       morphOpen.disabled=phase!=='tree';
       morphClose.disabled=!['scatter','assemble','rider'].includes(phase);
     }
@@ -551,6 +579,8 @@
     if(phase==='tree'){
       tree(time,1);
       if(!reduced)livingTree(t);
+      riderStage?.hide();
+      if(!envelope.hidden){const [x,y]=loc(.59,.15,.65);envelope.style.left=(x+R*.21)+'px';envelope.style.top=y+'px';}
       return;
     }
     if(phase==='scatter'){
@@ -559,10 +589,45 @@
     }else if(phase==='grow'&&M.progress>.68){
       tree(time,ease(clamp((M.progress-.68)/.31)));
     }
-    morphVisual.draw(ctx,M,{w:W,h:H,cx,base:baseY},(i,n)=>{
+    if(phase==='rider'){riderAngle+=(targetRiderAngle-riderAngle)*(reduced?1:.19);}
+    const layout={w:W,h:H,cx,base:baseY}, model=riderStage?.update(M,layout,t,reduced,riderAngle);
+    if(phase==='rider')riderOrbit.hidden=!model;
+    if(model&&(phase==='land'||phase==='seed')){
+      const progress=M.progress, landed=phase==='seed'?1-progress*.78:clamp((progress-.26)/.47);
+      const pool=Math.min(W*.45,H*.28);
+      ctx.save();ctx.translate(cx,baseY+5);ctx.scale(1,.21);
+      glow(0,0,pool,'104,152,193',landed*.33);
+      glow(0,0,pool*.65,'211,170,126',landed*.21);ctx.restore();
+      for(const [x,y] of model.feet){
+        const f=clamp(1-(baseY-y)/(H*.19))*(phase==='seed'?1-M.progress:1);if(f<=0)continue;
+        ctx.save();ctx.translate(x,baseY+2);ctx.scale(1,.26);
+        glow(0,0,Math.max(9,Math.min(W*.048,H*.036)),'3,8,19',.82*f);ctx.restore();
+        if(!reduced && phase==='land'&&progress>.68){
+          const n=clamp((progress-.68)/.26);
+          ctx.save();
+          for(let j=0;j<10;j++){
+            const theta=j*2.399, radius=6+38*n*(.25+(j%3)*.25);
+            ctx.globalAlpha=(1-n)*(.12+(j%3)*.11);
+            ctx.fillStyle=j%3===0?'#ffdcb0':'#d6edfc';
+            ctx.fillRect(x+Math.cos(theta)*radius,baseY-Math.sin(n*Math.PI)*(4+j%3*5)+Math.sin(theta)*radius*.18,1.4+j%3*.33,1.25);
+          }
+          ctx.restore();
+        }
+      }
+    }
+    morphVisual.draw(ctx,M,layout,(i,n)=>{
       const p=points[Math.floor(i*points.length/n)],l=loc(p.y,p.a,p.r);
       return [l[0],l[1],p.y];
-    },time,reduced);
+    },time,reduced,model);
+    const top=baseY-treeH, u=M.progress, smooth=k=>{k=clamp(k);return k*k*(3-2*k);};
+    const size=Math.max(11,Math.min(W*.037,24)), sway=reduced?0:Math.sin(t*2.1)*3;
+    let x=cx,y=top,alpha=1;
+    if(phase==='scatter'){x+=W*.22*smooth(u);y+=H*.176*smooth(u)-H*.037*Math.sin(Math.PI*u);}
+    if(phase==='assemble'){const a=smooth(u);x=(cx+W*.22)*(1-a)+(model?.guide[0]??cx+W*.13)*a;y=(top+H*.176)*(1-a)+(model?.guide[1]??H*.42)*a-H*.04*Math.sin(Math.PI*u);}
+    if(phase==='rider'||phase==='land'){x=model?.guide[0]??cx+W*.14;y=model?.guide[1]??(phase==='land'?H*.42+(baseY-H*.53)*u:H*.42);}
+    if(phase==='seed'){const a=smooth(u);x=(model?.guide[0]??cx+W*.14)*(1-a)+cx*a;y=(model?.guide[1]??baseY-H*.20)*(1-a)+(baseY-10)*a;}
+    if(phase==='grow'){const a=smooth(u);x+=Math.sin(Math.PI*a)*R*.28;y=(baseY-10)*(1-a)+top*a;alpha=1-.82*smooth((u-.85)/.15);}
+    star(x+sway,y,size,alpha,false,time);
   }
   morphOpen.onclick=()=>{if(morph?.source==='touch'){morph.story.request('open');forceFrame=true;}};
   morphClose.onclick=()=>{if(morph?.source==='touch'){morph.story.request('closed');forceFrame=true;}};

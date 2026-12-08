@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#06101f">
 <meta name="description" content="一颗星沿着极光下的雪夜盘旋，点亮一棵圣诞树。">
-<title>极光圣诞树 · 改版预览</title>
+<title>捎一颗星给你 · 极光圣诞贺卡</title>
 <style>
 :root{color-scheme:dark;background:#040a17;font-family:system-ui,sans-serif;color:#e5f6ff}
 *{box-sizing:border-box}
@@ -155,12 +155,24 @@ main.particle-mode #morph-hud{bottom:max(67px,calc(env(safe-area-inset-bottom) +
 main.particle-mode #morph-hud[data-source=camera]{bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px))}
 main.particle-mode[data-morph-phase=tree] #morph-hud{bottom:11%;transform:translate(-50%, -6px)}
 @media(max-aspect-ratio:4/5){main.particle-mode[data-morph-phase=tree] #morph-hud{top:7.5%;bottom:auto;transform:translateX(-50%);width:min(59vw,240px);left:36%}main.particle-mode #morph-hud p{font-size:11px}main.particle-mode #morph-hud:not([data-source=camera]){left:50%;width:90vw}main.particle-mode #morph-hud:not([data-source=camera]) .morph-buttons{gap:8px}}
+#rider-stage[hidden],#star-letter[hidden],#rider-orbit[hidden]{display:none}
+#rider-stage{z-index:1}
+#rider-orbit{position:absolute;inset:17% 7% 26%;z-index:2;touch-action:none;cursor:grab;outline-offset:-4px}
+#rider-orbit:active{cursor:grabbing}
+#star-letter{position:absolute;z-index:2;transform:translate(-50%,-50%) rotate(7deg);white-space:nowrap;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 11px;color:#f8e6c3;background:#15253aeb;border-color:#dbb87c86;box-shadow:0 0 25px #ffc77728;font-size:12px}
+#star-letter span{font-size:18px;color:#f7ce8c}
+main.particle-transition #code{opacity:.29}
+main.particle-transition .merry{opacity:.09}
+main.particle-transition #signatures{opacity:0;visibility:hidden}
+#rider-stage{pointer-events:none}
 </style>
 </head>
 <body>
 <main id="scene">
   <img id="sky" src="aurora.webp" alt="" fetchpriority="high">
   <canvas id="lights" aria-hidden="true"></canvas>
+  <div id="rider-orbit" tabindex="0" role="region" aria-label="左右拖动，或按方向键环看骑鹿" hidden></div>
+  <button id="star-letter" type="button" hidden><span aria-hidden="true">✉</span>读一封信</button>
   <div id="touch-tree" role="button" tabindex="0" aria-label="点树散开星光；左右滑动，或用方向键转动树"></div>
   <div id="touch-flight" role="region" aria-label="在画面上拖动星光"></div>
   <aside id="touch-hud"><p id="touch-instruction" aria-live="polite">用手指拖着星光走</p><button id="touch-exit" type="button">退出引路</button></aside>
@@ -205,15 +217,15 @@ main.particle-mode[data-morph-phase=tree] #morph-hud{bottom:11%;transform:transl
     <p class="opening-copy">张开手，散一场星尘；合上手，种回一棵树。</p>
     <button id="enter-touch" type="button">触屏玩粒子 <span aria-hidden="true">↗</span></button>
     <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">摄像头手势</button></div>
-    <p class="entry-hint">改版预览 · 不开摄像头也能玩</p>
+    <p class="entry-hint">独立 3D 预览 · 不开摄像头也能玩</p>
   </section>
   <noscript>请在支持 JavaScript 的浏览器里打开这封圣诞贺卡。</noscript>
 </main>
 <script src="music-motion.js" defer></script>
 <script src="winter-space.js?v=sleigh-12" defer></script>
 <script src="flight-motion.js?v=12" defer></script>
-<script src="particle-story.js?v=2" defer></script>
-<script src="tree.js?v=particle-story-1" defer></script>
+<script src="particle-story.js?v=aurora-3d-1" defer></script>
+<script src="tree.js?v=aurora-3d-1" defer></script>
 <script src="card.js?v=touch-11" defer></script>
 <script type="module" src="gesture-camera.mjs?v=particle-story-1"></script>
 <script>

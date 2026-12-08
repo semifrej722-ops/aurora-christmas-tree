@@ -103,7 +103,7 @@
       const theta=rand()*TAU,r=.28+rand()*.35;
       return {d:deer[i%deer.length],ex:clamp(.5+Math.cos(theta)*r,.024,.976),ey:clamp(.51+Math.sin(theta)*r,.05,.92),theta,u:rand(),v:rand(),size:.64+rand()*1.05};
     });
-    function draw(ctx,M,layout,treeAt,t,reduced=false){
+    function draw(ctx,M,layout,treeAt,t,reduced=false,mesh=null){
       const {w,h,cx,base}=layout, {phase,progress:p,elapsed}=M;
       if(phase==='tree')return;
       const mobile=w/h<.82, scale=Math.min(w*.423,h*.32,320), count=mobile?2400:n;
@@ -132,7 +132,8 @@
       ctx.globalCompositeOperation='lighter';
       for(let i=0;i<count;i++){
         const item=items[i], d=item.d, a=item.theta;
-        const tree=treeAt(i,count);
+        if(mesh&&(phase==='rider'||phase==='land')&&i%31!==0)continue;
+        const tree=(phase==='scatter'||phase==='grow')?treeAt(i,count):null;
         const reach=.042+.09*item.v;
         const dart=reduced?0:Math.sin(t*1.6+a)*.025;
         const X=(item.ex+dart*item.u)*w, Y=(item.ey+dart*item.v)*h;
@@ -141,6 +142,8 @@
         const zz=dx*sn+d.z*cs, z=1/(1-zz*.28);
         const sx=dx*cs-d.z*sn;
         let px=riderX+scale*(sx+dy*tilt)*z,py=riderY-scale*dy*z+bob,alpha=.62+.27*item.u,c=d.c,sz=item.size*z;
+        const modelPoint=mesh?.point(i);
+        if(modelPoint){px=modelPoint[0];py=modelPoint[1];}
         const seedX=cx+Math.cos(a)*scale*reach,seedY=base-Math.sin(a)*scale*reach*.24-item.v*scale*.026;
         if(phase==='scatter'){
           const k=exp((p-item.v*.19)/.81);
@@ -167,8 +170,12 @@
         }
         const portraiture=phase==='rider'||phase==='land'||(phase==='assemble'&&p>.85)||(phase==='seed'&&p<.2);
         if(portraiture){sz*=mobile?1.25:1.47;alpha*=1.33;}
+        if(mesh && (phase==='rider'||phase==='land'))alpha*=i%31===0?.46:0;
+        if(mesh && phase==='assemble')alpha*=1-.88*mesh.alpha;
+        if(mesh && phase==='seed')alpha*=1-.88*mesh.alpha;
+        if(mesh&&alpha<.006)continue;
         ctx.globalAlpha=clamp(alpha);
-        ctx.fillStyle=table[c];
+        ctx.fillStyle=modelPoint && ((phase==='assemble'&&p>.64) || (phase==='seed'&&p<.36))?modelPoint[2]:table[c];
         if(portraiture&&i%5===0){ctx.globalAlpha*=.24;ctx.fillRect(px-sz,py-sz,sz*2,sz*2);ctx.globalAlpha=clamp(alpha);}
         ctx.fillRect(px-sz*.5,py-sz*.5,sz,sz);
         if(i%29===0){
