@@ -143,6 +143,18 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
 
 #gesture-panel[data-locked=true] #gesture-pointer{width:17px;height:17px;background:#d8ffff50;border:1px solid #effffb;box-shadow:0 0 9px 3px #81e8ff70}
 #gesture-panel[data-pose=closed] #gesture-pointer{width:12px;height:12px;background:#ffcc78b0;border-color:#fff0bc;box-shadow:0 0 13px 4px #ffb65c8c}
+
+#morph-hud[hidden],#morph-hud button[hidden]{display:none}
+#morph-hud{position:absolute;z-index:3;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 52px));transform:translateX(-50%);display:grid;justify-items:center;width:min(91vw,480px);gap:7px;pointer-events:none;text-align:center}
+#morph-hud p{margin:0;padding:7px 12px;border-radius:99px;color:#ecf6ff;background:#08172bcc;border:1px solid #abd7ff42;font-size:13px;line-height:1.4}
+.morph-buttons{display:flex;gap:6px}.morph-buttons button{pointer-events:auto;min-height:42px}.morph-buttons button:disabled{opacity:.46;cursor:default}
+main.particle-mode #touch-replay,main.particle-mode #interaction-hint,main.particle-transition .merry,main.particle-transition #signatures,main.particle-transition #star,main.particle-mode #replay,main.particle-mode #flare{visibility:hidden}
+main.particle-mode #replay,main.particle-mode #flare{display:none}
+main.particle-mode #code{opacity:.20}
+main.particle-mode #morph-hud{bottom:max(67px,calc(env(safe-area-inset-bottom) + 60px))}
+main.particle-mode #morph-hud[data-source=camera]{bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px))}
+main.particle-mode[data-morph-phase=tree] #morph-hud{bottom:11%;transform:translate(-50%, -6px)}
+@media(max-aspect-ratio:4/5){main.particle-mode[data-morph-phase=tree] #morph-hud{top:7.5%;bottom:auto;transform:translateX(-50%);width:min(59vw,240px);left:36%}main.particle-mode #morph-hud p{font-size:11px}main.particle-mode #morph-hud:not([data-source=camera]){left:50%;width:90vw}main.particle-mode #morph-hud:not([data-source=camera]) .morph-buttons{gap:8px}}
 </style>
 </head>
 <body>
@@ -152,6 +164,10 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
   <div id="touch-tree" role="button" tabindex="0" aria-label="点树散开星光；左右滑动，或用方向键转动树"></div>
   <div id="touch-flight" role="region" aria-label="在画面上拖动星光"></div>
   <aside id="touch-hud"><p id="touch-instruction" aria-live="polite">用手指拖着星光走</p><button id="touch-exit" type="button">退出引路</button></aside>
+  <aside id="morph-hud" hidden aria-label="粒子变形控制">
+    <p id="morph-text" aria-live="polite"></p>
+    <div class="morph-buttons"><button id="morph-open" type="button">散开</button><button id="morph-close" type="button">成树</button><button id="morph-exit" type="button" aria-label="退出粒子模式">退出</button></div>
+  </aside>
   <aside id="code" aria-hidden="true"><div id="code-lines"></div></aside>
   <h1 class="merry">Merry Christmas</h1>
   <div id="signatures" role="group" aria-label="贺卡署名">
@@ -186,9 +202,9 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
     <div class="opening-art" aria-hidden="true"><span class="opening-fallback">✦</span><canvas id="opening-spark"></canvas></div>
     <p class="opening-kicker">AURORA POST · 01</p>
     <h2 class="opening-title" id="opening-title">捎一颗星给你</h2>
-    <p class="opening-copy">跟着这束光，去接雪夜里的雪橇。</p>
-    <button id="enter-touch" type="button">用手指引路 <span aria-hidden="true">↗</span></button>
-    <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">张手／握拳</button></div>
+    <p class="opening-copy">张开手，散一场星尘；合上手，种回一棵树。</p>
+    <button id="enter-touch" type="button">触屏玩粒子 <span aria-hidden="true">↗</span></button>
+    <div class="opening-options"><button id="enter-show" type="button">直接看树</button><i aria-hidden="true"></i><button id="enter-camera" type="button">摄像头手势</button></div>
     <p class="entry-hint">改版预览 · 不开摄像头也能玩</p>
   </section>
   <noscript>请在支持 JavaScript 的浏览器里打开这封圣诞贺卡。</noscript>
@@ -196,9 +212,10 @@ main.entered #entry{display:grid;opacity:0;visibility:hidden;pointer-events:none
 <script src="music-motion.js" defer></script>
 <script src="winter-space.js?v=sleigh-12" defer></script>
 <script src="flight-motion.js?v=12" defer></script>
-<script src="tree.js?v=sleigh-12" defer></script>
+<script src="particle-story.js?v=1" defer></script>
+<script src="tree.js?v=particle-story-1" defer></script>
 <script src="card.js?v=touch-11" defer></script>
-<script type="module" src="gesture-camera.mjs?v=whole-hand-1"></script>
+<script type="module" src="gesture-camera.mjs?v=particle-story-1"></script>
 <script>
 
 (() => {

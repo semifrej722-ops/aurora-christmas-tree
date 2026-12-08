@@ -229,11 +229,11 @@
     }
     ctx.globalAlpha=1;
   }
-  function tree(t,g){
+  function tree(t,g,opacity=1){
     ctx.globalCompositeOperation='lighter';
     if(g>.015){
       ctx.save();ctx.translate(cx,baseY);ctx.scale(1,.26);
-      glow(0,0,R*1.4,'51,128,208',.16*g);glow(0,0,R*.62,'98,164,230',.10*g);
+      glow(0,0,R*1.4,'51,128,208',.16*g*opacity);glow(0,0,R*.62,'98,164,230',.10*g*opacity);
       ctx.restore();
     }
     // Broad, white translucent bloom behind the fine snow grains.
@@ -243,7 +243,7 @@
       const [x,y,z]=loc(sk.y,a,sk.r*.69);
       const width=(13+Math.min(W,H)*.035)*(1.14-sk.y*.77);
       const height=width*(.41+.18*Math.sin(sk.p)**2);
-      ctx.globalAlpha=(.09+Math.max(0,z)*.10+Math.sin(sk.p+t*.82)**2*.026)*clamp((g-sk.y+.024)*16);
+      ctx.globalAlpha=(.09+Math.max(0,z)*.10+Math.sin(sk.p+t*.82)**2*.026)*clamp((g-sk.y+.024)*16)*opacity;
       ctx.drawImage(snowGlow,x-width*.50,y-height*.58,width,height);
     }
     ctx.globalAlpha=1;
@@ -257,7 +257,7 @@
       const zoom=focalMove/(1-z*.25);
       const X=cx+Math.cos(a)*r*R*zoom,Y=baseY+(-p.y*treeH+z*depth)*zoom;
       const brightness=p.alpha*(.71+.28*tw+.43*z)*clamp((g-p.y+.018)*21);
-      ctx.globalAlpha=clamp(brightness,.006,.9);
+      ctx.globalAlpha=clamp(brightness,.006,.9)*opacity;
       ctx.fillStyle=layerColors[p.bucket];
       const n=p.size*(.65+Math.min(W,H)/1930)*zoom;
       ctx.fillRect(X,Y,n,n*.86);
@@ -268,6 +268,7 @@
       }
     }
     ctx.globalAlpha=1;
+    ctx.globalAlpha=opacity;
     // Broken little filaments and frosted branch levels keep the tree from looking hollow.
     for(const w of wisps){
       if(w.h>g-.024)continue;
@@ -327,7 +328,7 @@
         const a=i*tau/270, phi=a+.12*j+t*.027;
         const z=Math.sin(phi), x=cx+Math.cos(phi)*ring,y=baseY+1+z*ring*.145+j*3;
         const alpha=(.04+.16*(Math.sin(a*37+j*4)*.5+.5))*(.65+.34*Math.sin(a*17-t*2)**2)*g;
-        ctx.globalAlpha=alpha;ctx.fillStyle=j===0?'#cfe0ed':'#a1bbd5';
+        ctx.globalAlpha=alpha*opacity;ctx.fillStyle=j===0?'#cfe0ed':'#a1bbd5';
         ctx.fillRect(x,y,.8+Math.sin(a*75)**2*1.35,.8);
       }
     }
@@ -338,7 +339,7 @@
       if(g<v+.018)continue;
       const a=o.a+.065*Math.sin(t*.55+o.p),[x,y,z]=loc(v,a,(1-v)*.81);
       const size=o.sz*(.72+R/500);
-      ctx.globalAlpha=clamp(.40+z*.43+Math.sin(t*1.25+o.p)*.14,.16,.80);
+      ctx.globalAlpha=clamp(.40+z*.43+Math.sin(t*1.25+o.p)*.14,.16,.80)*opacity;
       if(o.k===1){
         const s=size*1.1;ctx.strokeStyle='#bca980';ctx.lineWidth=.48;
         ctx.strokeRect(x-s,y-s,s*1.90,s*1.95);
@@ -352,8 +353,8 @@
     ctx.globalAlpha=1;
     if(g>=.999){
       const y=baseY-treeH*focalMove, size=Math.max(24,treeH*.072)*(.94+.077*Math.sin(t*1.7)+musicGlow*.075);
-      star(cx,y,size,.93,false,t);
-      if(space){ctx.globalCompositeOperation='source-over';space.crystal(ctx,cx,y,size*.42,t);}
+      star(cx,y,size,.93*opacity,false,t);
+      if(space&&opacity>.9){ctx.globalCompositeOperation='source-over';space.crystal(ctx,cx,y,size*.42,t);}
     }
     ctx.globalCompositeOperation='source-over';
   }
@@ -511,10 +512,68 @@
   function winter(t,g,front=false){
     space?.world(ctx,{w:W,h:H,cx,base:baseY,r:R,orbit:spin,t,build:g,front,journey:!!journey,reduced});
   }
+
+  const particleStory=window.ParticleStory, morphHUD=document.getElementById('morph-hud');
+  const morphStatus=document.getElementById('morph-text'), morphOpen=document.getElementById('morph-open'),
+        morphClose=document.getElementById('morph-close'), morphExit=document.getElementById('morph-exit');
+  let morph=null, morphVisual=null;
+  const captions={tree:'张开手掌，让圣诞树散成星尘',scatter:'银白圣诞树，散成满天星尘',assemble:'星尘正在聚成圣诞老人和麋鹿',rider:'圣诞老人骑上麋鹿了 · 合拢手掌让它落地',land:'圣诞老人和麋鹿正在落地',seed:'星尘在雪地上聚拢',grow:'新的圣诞树，正从雪地长出来'};
+  const captionsTouch={tree:'点「散开」，把圣诞树化成星尘',rider:'圣诞老人骑上麋鹿了 · 点「成树」让它落地'};
+  function setMorph(source){
+    if(!particleStory||morph?.source===source)return;
+    if(!morphVisual)morphVisual=particleStory.create();
+    journey=null;flightPointer=null;drag=null;
+    morph={source,story:particleStory.choreography(),phase:null};
+    scene.classList.remove('touch-flight','guiding','particle-transition');
+    scene.classList.add('particle-mode','ready');
+    morphHUD.hidden=false;morphHUD.dataset.source=source;
+    morphOpen.hidden=morphClose.hidden=morphExit.hidden=source==='camera';
+    shown=true;forceFrame=true;
+  }
+  function removeMorph(){
+    if(!morph)return;
+    morph=null;forceFrame=true;shown=true;
+    if(start!==undefined)start=Math.min(start,performance.now()-(REVEAL+2)*1000);
+    scene.classList.remove('particle-mode','particle-transition');
+    delete scene.dataset.morphPhase;
+    morphHUD.hidden=true;
+  }
+  function drawMorph(t,time){
+    const M=morph.story.tick(t,reduced), phase=M.phase;
+    if(phase!==morph.phase){
+      morph.phase=phase;scene.dataset.morphPhase=phase;
+      scene.classList.toggle('particle-transition',phase!=='tree');
+      morphStatus.textContent=(morph.source==='touch'?captionsTouch[phase]:null)||captions[phase];
+      morphOpen.disabled=phase!=='tree';
+      morphClose.disabled=!['scatter','assemble','rider'].includes(phase);
+    }
+    focalMove=1;
+    if(phase==='tree'){
+      tree(time,1);
+      if(!reduced)livingTree(t);
+      return;
+    }
+    if(phase==='scatter'){
+      const whole=1-clamp(M.progress/.53);
+      if(whole>.005)tree(time,1,whole*whole);
+    }else if(phase==='grow'&&M.progress>.68){
+      tree(time,ease(clamp((M.progress-.68)/.31)));
+    }
+    morphVisual.draw(ctx,M,{w:W,h:H,cx,base:baseY},(i,n)=>{
+      const p=points[Math.floor(i*points.length/n)],l=loc(p.y,p.a,p.r);
+      return [l[0],l[1],p.y];
+    },time,reduced);
+  }
+  morphOpen.onclick=()=>{if(morph?.source==='touch'){morph.story.request('open');forceFrame=true;}};
+  morphClose.onclick=()=>{if(morph?.source==='touch'){morph.story.request('closed');forceFrame=true;}};
+  morphExit.onclick=removeMorph;
+  scene.addEventListener('aurora-particle-camera',()=>setMorph('camera'));
+  scene.addEventListener('aurora-particle-pose',e=>{if(morph?.source==='camera'){morph.story.request(e.detail.pose);forceFrame=true;}});
+  scene.addEventListener('aurora-particle-off',()=>{if(morph?.source==='camera')removeMorph();});
   function render(ts){
     requestAnimationFrame(render);
-    if(document.hidden||!ctx||!W||(!reduced&&ts-last<26))return;
-    if(reduced&&shown&&!journey&&!forceFrame)return;forceFrame=false;
+    if(document.hidden||!ctx||!W||ts-last<26)return;
+    if(reduced&&shown&&!journey&&!morph&&!forceFrame)return;forceFrame=false;
     last=ts;
     if(!scene.classList.contains('entered')){
       if(reduced&&introPainted)return;
@@ -530,7 +589,8 @@
     const time=reduced?2.2:t;
     const g0=clamp((t-.88)/(BUILD-.88));
     focalMove=reduced?1:.87+.13*ease(clamp(t/5.38));
-    aurora(time);atmosphere(time);winter(time,journey?.mode==='trace'?.12:(reduced?1:g0));
+    aurora(time);atmosphere(time);winter(time,morph?.phase==='tree'?1:(morph||journey?.mode==='trace') ? .12 : (reduced?1:g0));
+    if(morph){drawMorph(t,time);winter(time,morph.phase==='tree'?1:0,true);return;}
     if(renderJourney(t)){winter(time,0,true);return;}
     if(journey?.mode==='land'){
       const u=clamp((t-journey.start-journey.treeAt)/2.8);
@@ -549,7 +609,7 @@
     winter(time,progress,true);
     if(!shown&&(reduced||t>REVEAL)){shown=true;scene.classList.add('ready');}
   }
-  function replay(){flightPointer=null;scene.classList.remove('touch-flight');start=undefined;last=0;shown=false;manualPulse=-99;targetSpin=spin=0;offset=0;journey=null;forceFrame=true;fit();scene.classList.remove('ready','guiding');}
+  function replay(){removeMorph();flightPointer=null;scene.classList.remove('touch-flight');start=undefined;last=0;shown=false;manualPulse=-99;targetSpin=spin=0;offset=0;journey=null;forceFrame=true;fit();scene.classList.remove('ready','guiding');}
   function open(){if(typeof dialog.showModal==='function'){if(!dialog.open)dialog.showModal();}else dialog.setAttribute('open','');}
   document.getElementById('replay').onclick=replay;
   document.getElementById('wish').onclick=open;
@@ -565,7 +625,7 @@
     scene.dataset.turn=String(Math.round(targetSpin*100));
   }
   touchZone.addEventListener('pointerdown',e=>{
-    if(!shown||journey||!e.isPrimary)return;
+    if(!shown||journey||(morph&&morph.phase!=='tree')||!e.isPrimary)return;
     drag={id:e.pointerId,last:e.clientX,start:e.clientX,travel:0};
     try{touchZone.setPointerCapture(e.pointerId);}catch{}
   });
@@ -616,10 +676,10 @@
     const message=journey.landing?'松手，让雪橇降落':journey.trace>.085?'把星光拖进光圈，再松手':'牵着星光，去接远处的雪橇';
     if(instruction.textContent!==message)instruction.textContent=message;
   }
-  scene.addEventListener('aurora-touch-start',beginTouch);
+  scene.addEventListener('aurora-touch-start',()=>setMorph('touch'));
   scene.addEventListener('aurora-touch-off',stopTouch);
-  scene.addEventListener('aurora-hand-touch-fallback',beginTouch);
-  document.getElementById('touch-replay').onclick=beginTouch;
+  scene.addEventListener('aurora-hand-touch-fallback',()=>setMorph('touch'));
+  document.getElementById('touch-replay').onclick=()=>{removeMorph();beginTouch();};
   document.getElementById('touch-exit').onclick=stopTouch;
   air.addEventListener('pointerdown',e=>{
     if(journey?.source!=='touch'||!e.isPrimary||flightPointer||e.button!==0)return;
