@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const canvas=document.getElementById('lights'),ctx=canvas.getContext('2d',{alpha:true}),
+    fx=document.getElementById('morph-fx'),brush=fx.getContext('2d',{alpha:true}),
     scene=document.getElementById('scene'),starButton=document.getElementById('star'),
     dialog=document.getElementById('card');
   const tau=2*Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -55,7 +56,7 @@
     sparks.push({a,speed,fall:.5+rnd(),phase:rnd(),white:rnd()>.25,head:rnd()>.19});
   }
   const BUILD=5.55, REVEAL=5.89, space=window.WinterSpace, flightMotion=window.FlightMotion;
-  let focalMove=1, flightPointer=null;
+  let focalMove=1, flightPointer=null, fxD=1;
   const air=document.getElementById('touch-flight'), instruction=document.getElementById('touch-instruction');
   let W,H,D,cx,baseY,treeH,R,depth,portrait,start,last=0,shown=false,manualPulse=-99,auroraCache=null,auroraSoft=null,auroraFrame=-99,introPainted=false;
   let spin=0,targetSpin=0,drag=null,offset=0,musicGlow=0,journey=null,forceFrame=false;
@@ -64,6 +65,7 @@
     W=scene.clientWidth;H=scene.clientHeight;
     D=Math.min(devicePixelRatio||1,W/Math.max(1,H)<.9?1.6:1.7);
     portrait=W/H<.8;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);
+    fxD=Math.min(D,1.33);fx.width=Math.round(W*fxD);fx.height=Math.round(H*fxD);
     cx=W*((portrait?.505:.50)+offset);baseY=H*(portrait?.735:.827);
     treeH=H*(portrait?.56:.677);
     R=Math.min(W*(portrait?.355:.245),H*(portrait?.31:.34));
@@ -247,7 +249,7 @@
       ctx.drawImage(snowGlow,x-width*.50,y-height*.58,width,height);
     }
     ctx.globalAlpha=1;
-    const max=Math.min(points.length,portrait?11600:21400);
+    const max=Math.max(1,Math.floor(Math.min(points.length,portrait?11600:21400)*(.32+.68*Math.sqrt(opacity))));
     const step=points.length/max;
     for(let i=0;i<max;i++){
       const p=points[(i*step)|0];if(p.y>g+.019)break;
@@ -516,13 +518,16 @@
   const particleStory=window.ParticleStory, morphHUD=document.getElementById('morph-hud');
   const morphStatus=document.getElementById('morph-text'), morphOpen=document.getElementById('morph-open'),
         morphClose=document.getElementById('morph-close'), morphExit=document.getElementById('morph-exit');
-  let morph=null, morphVisual=null, riderStage=null, riderStageLoading=false;
+  let morph=null, morphVisual=null, riderStage=null, riderStageLoading=false, dustVisible=false;
+  function wipeFx(){
+    if(!dustVisible||!brush)return;brush.setTransform(1,0,0,1,0,0);brush.clearRect(0,0,fx.width,fx.height);dustVisible=false;
+  }
   const envelope=document.getElementById('star-letter'), riderOrbit=document.getElementById('rider-orbit');
   let riderAngle=0, targetRiderAngle=0, riderDrag=null;
   function prepareRider(){
     if(riderStageLoading)return;
     riderStageLoading=true;
-    import('./rider-stage.mjs?v=reindeer-2').then(async ({createRiderStage})=>{riderStage=await createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
+    import('./rider-stage.mjs?v=stardust-3').then(async ({createRiderStage})=>{riderStage=await createRiderStage(scene);}).catch(()=>{scene.dataset.riderEngine='fallback';});
   }
   if (typeof requestIdleCallback==='function')requestIdleCallback(prepareRider,{timeout:1600});
   else setTimeout(prepareRider,350);
@@ -541,7 +546,7 @@
   });
   envelope.onclick=()=>{document.getElementById('cardText').textContent='这颗星绕了一大圈，最后还是落在你这里。愿你这个冬天，有人记得，也有暖灯等你。';open();};
 
-  const captions={tree:'张开手掌，让圣诞树散成星尘',scatter:'银白圣诞树，散成满天星尘',assemble:'星尘正在聚成圣诞老人和麋鹿',rider:'圣诞老人骑上麋鹿了 · 合拢手掌让它落地',land:'圣诞老人和麋鹿正在落地',seed:'星尘在雪地上聚拢',grow:'新的圣诞树，正从雪地长出来'};
+  const captions={tree:'张开手掌，让圣诞树散成星尘',scatter:'银白圣诞树，散成满天星尘',assemble:'星尘正在聚成圣诞老人和麋鹿',rider:'圣诞老人骑上麋鹿了 · 合拢手掌让它落地',land:'鹿蹄先踩稳雪地',seed:'星尘沿着鹿蹄落进雪里',grow:'星尘一层层盘上枝头'};
   const captionsTouch={tree:'点「散开」，把圣诞树化成星尘',rider:'左右拖动看骑鹿 · 点「成树」让它落地'};
   function setMorph(source){
     if(!particleStory||morph?.source===source)return;
@@ -561,7 +566,7 @@
     if(start!==undefined)start=Math.min(start,performance.now()-(REVEAL+2)*1000);
     scene.classList.remove('particle-mode','particle-transition');
     delete scene.dataset.morphPhase;
-    morphHUD.hidden=true;
+    morphHUD.hidden=true;wipeFx();
   }
   function drawMorph(t,time){
     const M=morph.story.tick(t,reduced), phase=M.phase;
@@ -577,20 +582,21 @@
     }
     focalMove=1;
     if(phase==='tree'){
-      tree(time,1);
+      wipeFx();tree(time,1);
       if(!reduced)livingTree(t);
       riderStage?.hide();
       if(!envelope.hidden){const [x,y]=loc(.59,.15,.65);envelope.style.left=(x+R*.21)+'px';envelope.style.top=y+'px';}
       return;
     }
     if(phase==='scatter'){
-      const whole=1-clamp(M.progress/.53);
-      if(whole>.005)tree(time,1,whole*whole);
-    }else if(phase==='grow'&&M.progress>.68){
-      tree(time,ease(clamp((M.progress-.68)/.31)));
+      const p=M.progress,whole=1-clamp((p-.035)/.66);
+      if(whole>.006)tree(time,1,whole**2.13);
+    }else if(phase==='grow'&&M.progress>.18){
+      const p=M.progress, level=clamp((p-.18)/.815);
+      tree(time,level,.36+.64*clamp((p-.28)/.67));
     }
     if(phase==='rider'){riderAngle+=(targetRiderAngle-riderAngle)*(reduced?1:.19);}
-    const layout={w:W,h:H,cx,base:baseY}, model=riderStage?.update(M,layout,t,reduced,riderAngle);
+    const layout={w:W,h:H,cx,base:baseY,top:baseY-treeH}, model=riderStage?.update(M,layout,t,reduced,riderAngle);
     if(phase==='rider')riderOrbit.hidden=!model;
     if(model&&(phase==='land'||phase==='seed')){
       const progress=M.progress, landed=phase==='seed'?1-progress*.78:clamp((progress-.26)/.47);
@@ -621,7 +627,10 @@
         }
       }
     }
-    morphVisual.draw(ctx,M,layout,(i,n)=>{
+    wipeFx();
+    const paint=brush??ctx;
+    if(brush){brush.setTransform(fxD,0,0,fxD,0,0);dustVisible=true;}
+    morphVisual.draw(paint,M,layout,(i,n)=>{
       const p=points[Math.floor(i*points.length/n)],l=loc(p.y,p.a,p.r);
       return [l[0],l[1],p.y];
     },time,reduced,model);
